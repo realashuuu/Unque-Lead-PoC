@@ -1,5 +1,6 @@
 import { Text, StyleSheet, View } from 'react-native';
 import { useEffect, useState } from 'react';
+import { io } from 'socket.io-client';
 
 type Lead={
   _id:string;
@@ -12,6 +13,19 @@ type Lead={
 
 export default function LeadScreen() {
 const [leads, setLeads] = useState<Lead[]>([]);
+
+useEffect(()=>{
+  const socket = io('http://192.168.29.211:3000')
+  socket.on('connect', ()=>{
+    console.log("Connected to the server via socket.io", socket.id);
+  });
+  socket.on('new-lead', (lead:Lead) => {
+    setLeads((currentLeads) => [lead, ...currentLeads]);
+  });
+  return ()=>{
+    socket.disconnect();
+  }
+},[]);
 
 useEffect(()=>{
   fetch('http://192.168.29.211:3000/api/leads')
